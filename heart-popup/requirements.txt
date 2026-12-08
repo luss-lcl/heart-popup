@@ -1,0 +1,5 @@
+# 本项目运行时仅使用 Python 标准库（tkinter, math, random, time, signal, argparse），零第三方依赖！
+# Runtime uses Python standard library only (zero third-party runtime dependencies).
+
+# 如需将程序打包为独立可执行文件 (.exe / .app) 发送给没有安装 Python 的朋友，可按需安装 PyInstaller：
+# pyinstaller>=6.0.0
