@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>暖心爱心弹窗便签 · Heart Popup 在线预览</title>
+  <style>
+    :root {
+      --bg-start: #0f172a;
+      --bg-mid: #1e1b4b;
+      --bg-end: #311042;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
+      color: #f8fafc;
+    }
+
+    .glow-backdrop {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(251, 113, 133, 0.22) 0%, rgba(244, 114, 182, 0.06) 45%, transparent 72%);
+      pointer-events: none;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 10000;
+      font-size: 13px;
+    }
+
+    .brand {
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fb7185;
+      box-shadow: 0 0 10px #fb7185;
+    }
+
+    .status-tag {
+      color: #fbcfe8;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    /* Stage container */
+    #desktop {
+      position: fixed;
+      inset: 44px 0 64px 0;
+      overflow: hidden;
+    }
+
+    /* Sticky note popup window */
+    .popup-note {
+      position: absolute;
+      width: 142px;
+      height: 58px;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: center center;
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      cursor: grab;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .popup-note:active {
+      cursor: grabbing;
+    }
+
+    @media (max-width: 640px) {
+      .popup-note {
+        width: 102px;
+        height: 44px;
+        border-radius: 6px;
+      }
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.82);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .note-titlebar {
+      height: 16px;
+      background: rgba(255, 255, 255, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      font-size: 10px;
+      color: rgba(15, 23, 42, 0.65);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      .note-titlebar {
+        height: 13px;
+        padding: 0 5px;
+        font-size: 8.5px;
+      }
+    }
+
+    .dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dots span:nth-child(1) { background: #ff5f56; }
+    .dots span:nth-child(2) { background: #ffbd2e; }
+    .dots span:nth-child(3) { background: #27c93f; }
+
+    .note-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .note-body {
+        font-size: 11px;
+      }
+    }
+
+    /* Bottom control dock */
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      z-index: 10000;
+      white-space: nowrap;
+    }
+
+    .btn {
+      border: none;
+      outline: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fb7185, #ec4899);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 640px) {
+      .hint-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-backdrop"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>暖心爱心弹窗便签 · Web 在线预览</span>
+    </div>
+    <div class="status-tag" id="statusLabel">准备就绪</div>
+  </header>
+
+  <main id="desktop"></main>
+
+  <footer class="controls">
+    <button class="btn btn-primary" id="btnReplayFull">完整播放 (爱心 + 满屏)</button>
+    <button class="btn btn-secondary" id="btnReplayHeart">仅看爱心轨迹</button>
+    <button class="btn btn-secondary" id="btnClear">清空 (Space / Esc)</button>
+    <span class="hint-text">支持拖拽任意便签</span>
+  </footer>
+
+  <script>
+    const CONFIG = {
+      title: "温馨提示",
+      tips: [
+        "多喝水",
+        "好好爱自己",
+        "好好吃饭",
+        "保持好心情",
+        "我想你了",
+        "顺顺利利",
+        "别熬夜",
+        "天凉了多穿衣服",
+      ],
+      finaleTip: "充实自己",
+      colors: [
+        "#ffc0cb", // pink
+        "#add8e6", // lightblue
+        "#90ee90", // lightgreen
+        "#fffacd", // lemonchiffon
+        "#ff85b3", // soft hotpink
+        "#87ceeb", // skyblue
+      ],
+      heartPoints: 88,
+      heartIntervalMs: 30,
+      heartHoldMs: 1200,
+      fullscreenIntervalMs: 12,
+      fullscreenHoldMs: 6500,
+      closeDurationMs: 1000,
+    };
+
+    const desktop = document.getElementById("desktop");
+    const statusLabel = document.getElementById("statusLabel");
+    let timers = [];
+    let activeNotes = [];
+    let topZ = 10;
+
+    function clearTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    }
+
+    function clearAllNotes() {
+      clearTimers();
+      activeNotes.forEach((el) => el.remove());
+      activeNotes = [];
+      statusLabel.textContent = "已清空 · 点击下方按钮重新播放";
+    }
+
+    function getNoteSize() {
+      const isMobile = window.innerWidth <= 640;
+      return isMobile ? { w: 102, h: 44 } : { w: 142, h: 58 };
+    }
+
+    function generateHeartPoints(count) {
+      const rect = desktop.getBoundingClientRect();
+      const { w: winW, h: winH } = getNoteSize();
+      const maxScaleX = Math.max(5.5, (rect.width - winW - 24) / 32.0);
+      const maxScaleY = Math.max(5.5, (rect.height - winH - 32) / 30.0);
+      const scale = Math.min(20.0, maxScaleX, maxScaleY);
+      const yCenterOffset = -2.55;
+
+      const pts = [];
+      const maxX = Math.max(0, rect.width - winW);
+      const maxY = Math.max(0, rect.height - winH);
+
+      for (let i = 0; i < count; i++) {
+        const theta = (i / count) * 2.0 * Math.PI;
+        const x = 16.0 * Math.pow(Math.sin(theta), 3);
+        const y =
+          13.0 * Math.cos(theta) -
+          5.0 * Math.cos(2.0 * theta) -
+          2.0 * Math.cos(3.0 * theta) -
+          Math.cos(4.0 * theta);
+
+        const sx = rect.width / 2.0 + x * scale - winW / 2.0;
+        const sy = rect.height / 2.0 - (y - yCenterOffset) * scale - winH / 2.0;
+        pts.push({
+          x: Math.max(0, Math.min(sx, maxX)),
+          y: Math.max(0, Math.min(sy, maxY)),
+        });
+      }
+      return pts;
+    }
+
+    function makeDraggable(el) {
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      el.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        topZ += 1;
+        el.style.zIndex = topZ;
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const deskRect = desktop.getBoundingClientRect();
+        const nx = e.clientX - deskRect.left - offsetX;
+        const ny = e.clientY - deskRect.top - offsetY;
+        el.style.left = `${nx}px`;
+        el.style.top = `${ny}px`;
+      });
+
+      el.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+    }
+
+    function createNote(x, y, customTip = null) {
+      const bg = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+      const text = customTip || CONFIG.tips[Math.floor(Math.random() * CONFIG.tips.length)];
+
+      const el = document.createElement("div");
+      el.className = "popup-note";
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.background = bg;
+      topZ += 1;
+      el.style.zIndex = topZ;
+
+      el.innerHTML = `
+        <div class="note-titlebar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span>${CONFIG.title}</span>
+        </div>
+        <div class="note-body">${text}</div>
+      `;
+
+      makeDraggable(el);
+      desktop.appendChild(el);
+      activeNotes.push(el);
+      return el;
+    }
+
+    function startCascadeClose() {
+      statusLabel.textContent = "阶段 3/3 · 丝滑退场中...";
+      const total = activeNotes.length;
+      if (total === 0) return;
+
+      const start = performance.now();
+      function step(now) {
+        const progress = Math.min(1, (now - start) / CONFIG.closeDurationMs);
+        const targetClosed = Math.round(progress * total);
+        const alreadyClosed = total - activeNotes.length;
+        const count = Math.max(0, targetClosed - alreadyClosed);
+
+        for (let i = 0; i < count && activeNotes.length > 0; i++) {
+          const note = activeNotes.shift();
+          note.remove();
+        }
+
+        if (activeNotes.length > 0 && progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          activeNotes.forEach((n) => n.remove());
+          activeNotes = [];
+          statusLabel.textContent = "播放完毕 · 点击下方按钮可再次体验";
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function startFullscreenPhase() {
+      activeNotes.forEach((n) => n.remove());
+      activeNotes = [];
+
+      const rect = desktop.getBoundingClientRect();
+      const { w: winW, h: winH } = getNoteSize();
+      const count = Math.min(
+        180,
+        Math.floor(rect.width / winW) * Math.floor(rect.height / (winH * 0.72)) + 36
+      );
+
+      statusLabel.textContent = "阶段 2/3 · 满屏随机暖心便签...";
+      for (let i = 0; i < count; i++) {
+        const tid = setTimeout(() => {
+          const rx = Math.random() * Math.max(0, rect.width - winW);
+          const ry = Math.random() * Math.max(0, rect.height - winH);
+          createNote(rx, ry);
+          if (i === count - 1) {
+            statusLabel.textContent = "阶段 2/3 · 满屏暖意停留展示中";
+            timers.push(setTimeout(startCascadeClose, CONFIG.fullscreenHoldMs));
+          }
+        }, i * CONFIG.fullscreenIntervalMs);
+        timers.push(tid);
+      }
+    }
+
+    function playAnimation(heartOnly = false) {
+      clearAllNotes();
+      topZ = 10;
+      const pts = generateHeartPoints(CONFIG.heartPoints);
+      statusLabel.textContent = "阶段 1/3 · 心形轨迹汇聚中...";
+
+      pts.forEach((pt, idx) => {
+        const tid = setTimeout(() => {
+          const isLast = idx === pts.length - 1;
+          createNote(pt.x, pt.y, isLast ? CONFIG.finaleTip : null);
+
+          if (isLast) {
+            statusLabel.textContent = "阶段 1/3 · 心形汇聚完成";
+            if (heartOnly) {
+              timers.push(setTimeout(startCascadeClose, 4000));
+            } else {
+              timers.push(setTimeout(startFullscreenPhase, CONFIG.heartHoldMs));
+            }
+          }
+        }, idx * CONFIG.heartIntervalMs);
+        timers.push(tid);
+      });
+    }
+
+    document.getElementById("btnReplayFull").addEventListener("click", () => playAnimation(false));
+    document.getElementById("btnReplayHeart").addEventListener("click", () => playAnimation(true));
+    document.getElementById("btnClear").addEventListener("click", clearAllNotes);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "Escape") {
+        e.preventDefault();
+        clearAllNotes();
+      }
+    });
+
+    window.addEventListener("load", () => playAnimation(false));
+  </script>
+</body>
+</html>
