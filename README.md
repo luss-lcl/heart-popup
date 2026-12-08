@@ -13,11 +13,11 @@
   <img src="assets/preview.gif" alt="Heart Popup 动态效果预览" width="100%">
 </p>
 
-> 🌐 **在线交互网页体验版**：本仓库同时在 [`docs/index.html`](docs/index.html) 内置了零依赖网页复刻版。在 GitHub 仓库进入 **Settings → Pages → Build and deployment**，选择分支 `main`、目录 `/docs` 并保存，即可获得手机/电脑浏览器直连的动态预览网址（如 `https://luss-lcl.github.io/heart-popup/`）。
+>  **在线交互网页体验版**：本仓库同时在 [`docs/index.html`](docs/index.html) 内置了零依赖网页复刻版。在 GitHub 仓库进入 **Settings → Pages → Build and deployment**，选择分支 `main`、目录 `/docs` 并保存，即可获得手机/电脑浏览器直连的动态预览网址（如 `https://luss-lcl.github.io/heart-popup/`）。
 
 ---
 
-## ✨ 特性亮点
+##  特性亮点
 
 - **零依赖开箱即用**：仅使用 Python 内置标准库（`tkinter`、`math`、`random`），无需 `pip install` 任何第三方包。
 - **三段式丝滑编排**：
@@ -30,22 +30,7 @@
 
 ---
 
-## 📐 心形数学原理
-
-第一阶段弹窗坐标由经典参数心形线方程生成（$\theta \in [0, 2\pi)$）：
-
-$$
-\begin{cases}
-x(\theta) = 16 \sin^3(\theta) \\
-y(\theta) = 13 \cos(\theta) - 5 \cos(2\theta) - 2 \cos(3\theta) - \cos(4\theta)
-\end{cases}
-$$
-
-程序会根据当前屏幕宽高自动计算居中偏移与安全缩放比例，确保在小尺寸笔记本与大屏显示器上都能呈现完整对称的爱心轮廓。
-
----
-
-## 🚀 快速开始
+##  快速开始
 
 ### 1. 克隆仓库
 
@@ -65,13 +50,13 @@ cd heart-popup
   python3 main.py
   ```
 
-> 💡 **退出快捷键**：动画播放期间，随时按键盘 **`空格键 (Space)`** 或 **`Esc`** 即可立刻关闭所有弹窗并退出程序。
+>  **退出快捷键**：动画播放期间，随时按键盘 **`空格键 (Space)`** 或 **`Esc`** 即可立刻关闭所有弹窗并退出程序。
 >
 > *(注：极少数精简版 Linux 或 Homebrew Python 若提示 `No module named '_tkinter'`，可执行 `sudo apt install python3-tk` 或 `brew install python-tk` 补齐标准库组件。)*
 
 ---
 
-## 🎨 自定义你的专属文案与配色
+##  自定义你的专属文案与配色
 
 只需用任意文本编辑器打开 [`config.py`](config.py) 即可自由定制：
 
@@ -104,7 +89,7 @@ COLORS: list[str] = [
 
 ---
 
-## ⚙️ 命令行参数（可选）
+##  命令行参数（可选）
 
 除了直接运行 `python main.py` 外，还支持通过命令行参数灵活预览不同效果：
 
@@ -118,7 +103,7 @@ COLORS: list[str] = [
 
 ---
 
-## 📦 打包成独立可执行程序发给朋友（无需对方安装 Python）
+##  打包成独立可执行程序发给朋友（无需对方安装 Python）
 
 如果你想把改好文案的程序发给没有安装 Python 的朋友双击运行，可以使用 `PyInstaller` 一键打包：
 
@@ -134,7 +119,7 @@ pyinstaller --noconsole --onefile --name "温馨提示" main.py
 
 ---
 
-## 📁 项目结构
+##  项目结构
 
 ```text
 heart-popup/
@@ -155,6 +140,6 @@ heart-popup/
 
 ---
 
-## 📄 开源协议
+##  开源协议
 
 本项目基于 [MIT License](LICENSE) 开源，欢迎自由修改、分享与二创。
