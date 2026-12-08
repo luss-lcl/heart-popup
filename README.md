@@ -10,8 +10,10 @@
 一个**零第三方依赖**（纯 Python 标准库 `tkinter` 实现）的桌面浪漫/暖心便签弹窗动画。启动后会在屏幕中央按心形轨迹依次弹出彩色祝福便签，汇聚成完整爱心后化作满屏温暖提示，最后丝滑退场并自动干净退出。
 
 <p align="center">
-  <img src="assets/preview.svg" alt="Heart Popup 动态效果预览" width="100%">
+  <img src="assets/preview.gif" alt="Heart Popup 动态效果预览" width="100%">
 </p>
+
+> 🌐 **在线交互网页体验版**：本仓库同时在 [`docs/index.html`](docs/index.html) 内置了零依赖网页复刻版。在 GitHub 仓库进入 **Settings → Pages → Build and deployment**，选择分支 `main`、目录 `/docs` 并保存，即可获得手机/电脑浏览器直连的动态预览网址（如 `https://luss-lcl.github.io/heart-popup/`）。
 
 ---
 
@@ -139,7 +141,10 @@ heart-popup/
 ├── .github/workflows/
 │   └── ci.yml           # GitHub Actions 跨平台语法与坐标自动校验
 ├── assets/
-│   └── preview.svg      # 动态矢量效果预览图
+│   └── preview.gif      # 真实三阶段动态 GIF 效果预览图（全平台 GitHub 兼容）
+├── docs/
+│   ├── .nojekyll        # GitHub Pages 静态托管标记
+│   └── index.html       # 浏览器在线交互动态预览网页（支持拖拽便签与模式切换）
 ├── config.py            # 文案、配色、窗口尺寸与动画节奏配置
 ├── main.py              # 主程序入口（非阻塞事件循环 + CLI 参数支持）
 ├── requirements.txt     # 依赖说明（运行时零第三方依赖）
